@@ -1,7 +1,3 @@
-/**
- * Sakina: URLs of retired or merged posts from the earlier site.
- * Keys must stay exactly as they were published.
- */
 export const redirects: Record<string, string> = {
   "/blog/a-small-tool-became-public/": "/blog/",
   "/blog/agent-inboxes-are-becoming-real-infrastructure/": "/blog/",

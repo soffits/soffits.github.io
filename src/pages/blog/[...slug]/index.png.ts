@@ -30,7 +30,6 @@ export const GET: APIRoute = async ({ props, url }) => {
     return new Response(null, { status: 404, statusText: "Not found" });
   }
 
-  // Sakina: layout lives in src/utils/renderOgImage.ts
   const { data } = props as CollectionEntry<"posts">;
   return renderOgImage(
     {

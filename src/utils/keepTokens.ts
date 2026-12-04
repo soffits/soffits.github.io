@@ -1,16 +1,5 @@
-/**
- * Sakina: keep names like `seafile-vault-cli` or `--icmp` on one line.
- *
- * Browsers break after hyphens and slashes, which splits project names and
- * command flags across lines. Tokens that contain such characters are
- * wrapped in `span.nobr` (white-space: nowrap). Tokens too long to ever fit
- * a phone line (hashes, URLs) get `span.break-any` instead, so they may wrap
- * anywhere rather than overflow.
- */
-
 const BREAKABLE_TOKEN = /[-/.:_=]/;
 const MAX_NOWRAP_LENGTH = 28;
-/** Inline code at or below this length is never split at all. */
 const MAX_UNSPLIT_CODE_LENGTH = 32;
 
 type TokenKind = "text" | "nobr" | "break-any";
@@ -30,7 +19,6 @@ function tokenize(text: string): { kind: TokenKind; value: string }[] {
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** HTML string for titles rendered with `set:html` in components. */
 export function keepTokensHtml(text: string): string {
   return tokenize(text)
     .map(({ kind, value }) =>
@@ -40,8 +28,6 @@ export function keepTokensHtml(text: string): string {
     )
     .join("");
 }
-
-/* ---- rehype plugin for Markdown content ---- */
 
 type HastText = { type: "text"; value: string };
 type HastElement = {

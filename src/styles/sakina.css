@@ -1,16 +1,3 @@
-/*
- * Sakina: visual layer on top of stock AstroPaper.
- *
- * Everything that changes how the theme looks (beyond the colour tokens in
- * theme.css and the fonts in astro.config.ts) lives here. Rules are
- * deliberately unlayered so they win over AstroPaper's utility classes
- * without editing its components; components only gained a few hook
- * classes (`post-card`, `tag-chip`, `post-header`, ...), each marked with a
- * "Sakina:" comment.
- */
-
-/* ===== Base ===== */
-
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -23,8 +10,6 @@ body {
   font-feature-settings: "kern", "liga";
 }
 
-/* Round 2: wrapping. Headings balance, paragraphs avoid orphans, and
-   tokens marked by src/utils/keepTokens.ts never split mid-name. */
 h1,
 h2,
 h3,
@@ -42,8 +27,6 @@ blockquote {
   white-space: nowrap;
 }
 
-/* Long tokens (hashes, file names): whole on wide screens, wrap anywhere
-   on phones rather than overflow. */
 .break-any {
   overflow-wrap: anywhere;
 }
@@ -54,14 +37,11 @@ blockquote {
   }
 }
 
-/* One divider style everywhere: solid hairlines. */
 hr,
 .border-dashed {
   border-style: solid;
 }
 
-/* Interface chrome is not text-selectable; content (titles, prose, code)
-   stays selectable. One rule for every piece of chrome. */
 #skip-to-content,
 body > header,
 button,
@@ -116,8 +96,6 @@ samp {
   height: 2px;
 }
 
-/* ===== Header ===== */
-
 .site-wordmark {
   font-family: var(--font-display);
   font-weight: 700;
@@ -145,8 +123,6 @@ samp {
   text-decoration-thickness: 2px;
   text-underline-offset: 0.5em;
 }
-
-/* ===== Shared label style (eyebrows, dates, breadcrumbs) ===== */
 
 .hero-eyebrow,
 #featured > h2,
@@ -177,8 +153,6 @@ nav[aria-label="breadcrumb"] span[aria-hidden="true"]::before {
   content: "/";
   font-size: 0.75rem;
 }
-
-/* ===== Buttons ===== */
 
 .btn {
   display: inline-flex;
@@ -221,15 +195,12 @@ nav[aria-label="breadcrumb"] span[aria-hidden="true"]::before {
   padding: 0;
 }
 
-/* ===== Home hero ===== */
-
 .hero {
   position: relative;
   isolation: isolate;
   padding: 4.5rem 0 1rem;
 }
 
-/* Faint engineering grid behind the hero, fading out from the headline. */
 .hero::before {
   content: "";
   position: absolute;
@@ -320,8 +291,6 @@ nav[aria-label="breadcrumb"] span[aria-hidden="true"]::before {
   color: var(--accent);
 }
 
-/* ===== Home section labels ===== */
-
 #featured,
 #recent-posts {
   padding-top: 3.5rem;
@@ -353,8 +322,6 @@ nav[aria-label="breadcrumb"] span[aria-hidden="true"]::before {
   font-family: var(--font-display);
   font-weight: 500;
 }
-
-/* ===== Post cards (home, blog index, tags, archives) ===== */
 
 .post-card {
   display: grid;
@@ -406,8 +373,6 @@ nav[aria-label="breadcrumb"] span[aria-hidden="true"]::before {
   line-height: 1.55;
 }
 
-/* The footer rule closes full lists; only the home list (followed by
-   "All posts") keeps a rule under its last card. */
 .post-card:last-child {
   border-bottom: 0;
 }
@@ -440,8 +405,6 @@ nav[aria-label="breadcrumb"] span[aria-hidden="true"]::before {
   }
 }
 
-/* ===== Page headers (blog index, tags, about, projects ...) ===== */
-
 .page-title {
   margin-top: 1.25rem;
   font-size: clamp(2rem, 1.4rem + 2.2vw, 2.9rem);
@@ -460,8 +423,6 @@ nav[aria-label="breadcrumb"] span[aria-hidden="true"]::before {
   line-height: 1.55;
   color: var(--muted-foreground);
 }
-
-/* ===== Tags ===== */
 
 .tag-chip {
   margin: 0;
@@ -487,8 +448,6 @@ nav[aria-label="breadcrumb"] span[aria-hidden="true"]::before {
   width: 0.85rem;
   height: 0.85rem;
 }
-
-/* ===== Post header ===== */
 
 .post-header {
   padding: 0.75rem 0 2rem;
@@ -539,7 +498,6 @@ nav[aria-label="breadcrumb"] span[aria-hidden="true"]::before {
   text-wrap: pretty;
 }
 
-/* Dates and the meta row: mono, sentence case ("25 Oct 2026"). */
 .post-meta,
 .post-card time {
   font-family: var(--font-mono);
@@ -561,7 +519,6 @@ nav[aria-label="breadcrumb"] span[aria-hidden="true"]::before {
   color: var(--muted-foreground);
 }
 
-/* "Edit page" link (shown in the meta row, or below the post on phones). */
 a[href^="https://github.com/soffits/soffits.github.io/edit/"] {
   font-family: var(--font-mono);
   font-size: 0.8rem;
@@ -580,8 +537,6 @@ a[href^="https://github.com/soffits/soffits.github.io/edit/"] svg {
 #article {
   margin-top: 2.5rem;
 }
-
-/* ===== Article prose ===== */
 
 .app-prose {
   font-size: 1.125rem;
@@ -654,7 +609,6 @@ a[href^="https://github.com/soffits/soffits.github.io/edit/"] svg {
   opacity: 1;
 }
 
-/* Inline code */
 .app-prose :not(pre) > code {
   padding: 0.06em 0.22em;
   border: 0;
@@ -666,7 +620,6 @@ a[href^="https://github.com/soffits/soffits.github.io/edit/"] svg {
   -webkit-box-decoration-break: clone;
 }
 
-/* Tables: scroll sideways on narrow screens instead of overflowing. */
 .app-prose table {
   display: block;
   max-width: 100%;
@@ -678,8 +631,6 @@ a[href^="https://github.com/soffits/soffits.github.io/edit/"] svg {
   font-family: var(--font-display);
   background: var(--muted);
 }
-
-/* ===== Code blocks ===== */
 
 html[data-theme] .app-prose pre.astro-code {
   position: relative;
@@ -694,7 +645,6 @@ html[data-theme] .app-prose pre.astro-code {
   scrollbar-width: thin;
 }
 
-/* Language label on every block; plain text is labelled too. */
 .app-prose pre.astro-code::before {
   content: attr(data-language);
   position: absolute;
@@ -755,10 +705,6 @@ html[data-theme] .app-prose pre.astro-code {
   }
 }
 
-/* ===== Post footer navigation ===== */
-
-/* Arrow sits beside the label; the title runs flush to the card padding,
-   so the older/newer cards mirror each other exactly. */
 .post-adjacent a {
   position: relative;
   display: block;
@@ -820,8 +766,6 @@ html[data-theme] .app-prose pre.astro-code {
   text-wrap: balance;
 }
 
-/* ===== Projects page ===== */
-
 .project-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -866,7 +810,6 @@ html[data-theme] .app-prose pre.astro-code {
   gap: 1rem;
 }
 
-/* Whole card is the link target. */
 .project-card h2 a::after {
   content: "";
   position: absolute;
@@ -899,8 +842,6 @@ html[data-theme] .app-prose pre.astro-code {
   font-family: var(--font-display);
 }
 
-/* ===== Footer ===== */
-
 footer {
   font-size: 0.875rem;
   color: var(--muted-foreground);
@@ -909,8 +850,6 @@ footer {
 footer a:hover {
   color: var(--accent);
 }
-
-/* ===== Search (Pagefind UI) ===== */
 
 #pagefind-search {
   --pagefind-ui-font: var(--font-body);
@@ -922,7 +861,6 @@ footer a:hover {
   --pagefind-ui-border-radius: 8px;
 }
 
-/* Card is a column so the language label sits at the bottom of every card in a row. */
 .project-card {
   display: flex;
   flex-direction: column;

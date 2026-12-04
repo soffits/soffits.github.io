@@ -23,7 +23,6 @@ import { rehypeKeepTokens } from "./src/utils/keepTokens";
 
 export default defineConfig({
   site: config.site.url,
-  // Sakina: keep the old site's `/blog/<slug>/` URL shape and retired-post redirects.
   trailingSlash: "always",
   redirects,
   integrations: [
@@ -46,11 +45,9 @@ export default defineConfig({
         remarkToc,
         [remarkCollapse, { test: "Table of contents" }],
       ],
-      // Sakina: rehypeKeepTokens keeps names and inline code from splitting
       rehypePlugins: [rehypeCallouts, rehypeKeepTokens],
     }),
     shikiConfig: {
-      // Sakina: code block themes
       themes: { light: "github-light", dark: "github-dark-dimmed" },
       defaultColor: false,
       wrap: false,
@@ -65,8 +62,6 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-  // Sakina: type pairing (display / body / code). Satori OG images read
-  // `--font-display`, so keep woff/ttf formats for it.
   fonts: [
     {
       name: "Space Grotesk",

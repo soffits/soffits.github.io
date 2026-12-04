@@ -1,7 +1,3 @@
-/**
- * Sakina: shared Open Graph card for `/og.png` and `/blog/<slug>/index.png`.
- * Replaces upstream's two inline satori layouts with one branded layout.
- */
 import satori from "satori";
 import sharp from "sharp";
 import { fontData, experimental_getFontFileURL } from "astro:assets";
@@ -24,7 +20,6 @@ type OgImageContent = {
 };
 
 async function loadFont(weight: number, url: URL): Promise<ArrayBuffer> {
-  // The woff2 face is a variable font satori cannot read; use the static TTF.
   const path = fontData[OG_FONT_VARIABLE].filter(
     font => font.weight === String(weight) && font.style === "normal"
   )

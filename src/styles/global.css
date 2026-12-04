@@ -2,7 +2,6 @@
 @import "./theme.css";
 @import "./typography.css";
 @import "rehype-callouts/theme/obsidian";
-/* Sakina: all visual overrides of the stock theme live in this one file. */
 @import "./sakina.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

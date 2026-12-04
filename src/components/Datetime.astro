@@ -33,7 +33,6 @@ const datetime = dayjs(isModified ? modDatetime : pubDatetime).tz(
   postTimezone ?? config.site.timezone
 );
 
-// Sakina: "25 Oct 2026"
 const date = datetime.format("D MMM YYYY");
 ---
 

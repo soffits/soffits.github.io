@@ -4,7 +4,6 @@ export interface UIStrings {
     posts: string;
     tags: string;
     about: string;
-    /** Sakina: projects page */
     projects: string;
     archives: string;
     search: string;

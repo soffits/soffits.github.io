@@ -27,12 +27,12 @@
   - `src/styles/sakina.css`: every visual override of the stock theme, in one unlayered stylesheet.
   - `src/site.ts`: repository links. `src/lib/repos.ts`: the projects page list, fetched from the GitHub API at build time (forks, archived repos and this repo are skipped); the deploy workflow runs daily to refresh it. `src/i18n/lang/en.ts`: UI wording.
   - `src/utils/renderOgImage.ts`: shared social image layout.
-  - Small hook classes and edits inside upstream components are marked with `Sakina:` comments. Search for `Sakina:` to list every divergence.
+  - Small hook classes and edits inside upstream components are not marked in code. To list every divergence, diff against the base commit of the upstream clone (`git -C astro-paper diff 35cfa7f --stat` against this tree's `src/`).
 - Local divergences from upstream structure: `src/pages/posts/` is renamed to `src/pages/blog/` (route constant `BLOG_ROUTE` in `src/content.config.ts`), `src/pages/projects.astro` is added, sample posts, images, Docker and pnpm files are removed, and npm is used instead of pnpm.
 - Pulling upstream updates:
   1. `git clone https://github.com/satnaing/astro-paper.git` outside this repo and note the new commit or tag.
   2. `git -C astro-paper diff 35cfa7f <new> -- . ':!src/content' ':!pnpm-lock.yaml' > upstream.patch`.
-  3. Rewrite `src/pages/posts/` paths in the patch to `src/pages/blog/`, then `git apply -3 upstream.patch` and resolve conflicts around `Sakina:` markers.
+  3. Rewrite `src/pages/posts/` paths in the patch to `src/pages/blog/`, then `git apply -3 upstream.patch` and resolve the conflicts.
   4. Port dependency version changes into `package.json` by hand, run `npm install`, `npm audit`, the checks and the build, then look at the pages in light and dark.
   5. Update the base commit recorded above.
 - Do not add a catch-all route or anything that claims sub-paths owned by other repositories' project pages (such as `/eci-live/`). The generated `404.html` only applies to paths no repository serves.
@@ -50,6 +50,7 @@
 ## Engineering Policy
 
 - Prefer small, self-documenting changes with strict types, centralized constants, and no dead code.
+- No comments in code. Names and structure explain it; keep one only when the code cannot be understood without it, or a file header must carry it (licence, tool directive, shebang). Never add a comment that restates a line, narrates a change or describes the setup.
 - Keep the AGPL license unchanged: this repository is licensed as `AGPL-3.0-or-later`.
 - Do not include secrets, personal credentials, private tokens, or generated secret material.
 - Do not weaken dependency, CI, or deployment security boundaries to make a task pass.

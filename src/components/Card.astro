@@ -14,7 +14,6 @@ const { variant: Heading = "h2", id, data, filePath } = Astro.props;
 const { title, description, ...props } = data;
 ---
 
-<!-- Sakina: `post-card` hook, styled in src/styles/sakina.css -->
 <li class="post-card my-6">
   <a
     href={getPostUrl(id, filePath, Astro.currentLocale)}

@@ -4,7 +4,6 @@ import { glob } from "astro/loaders";
 import config from "@/config";
 
 export const BLOG_PATH = "src/content/posts";
-/** Sakina: posts are served under `/blog/` (upstream uses `/posts/`). */
 export const BLOG_ROUTE = "blog";
 
 const posts = defineCollection({

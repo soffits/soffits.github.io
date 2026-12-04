@@ -1,4 +1,3 @@
-// Sakina: projects list, fetched from GitHub at build time so it never goes stale.
 import { GITHUB_USER } from "@/site";
 
 export type Repo = {
@@ -19,7 +18,6 @@ type ApiRepo = {
   archived: boolean;
 };
 
-// The blog and the profile README repositories aren't projects to show.
 const HIDDEN = new Set([`${GITHUB_USER}.github.io`, GITHUB_USER]);
 
 export async function getRepos(): Promise<Repo[]> {
@@ -27,7 +25,6 @@ export async function getRepos(): Promise<Repo[]> {
     Accept: "application/vnd.github+json",
     "User-Agent": `${GITHUB_USER}.github.io build`,
   };
-  // In CI the workflow token lifts the anonymous rate limit.
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
