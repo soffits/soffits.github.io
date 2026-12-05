@@ -1,7 +1,8 @@
 ---
 title: "A refusal is a successful reply, so my fallback plugin never saw one"
-description: "A Gemini filter notice cut a reply off mid-sentence and my model-fallback plugin did nothing, because DeepSeek Harness counted it as an answer. How the refusal check in dsh-fallback-models works, what it found in four weeks of my logs, and the phrasings it misses."
+description: "A Gemini filter notice cut a reply off mid-sentence and my model-fallback plugin did nothing, because DeepSeek Harness counted it as an answer. How the refusal check in dsh-fallback-models works, what it found in four weeks of my logs, and the phrasings it missed."
 pubDatetime: 2026-12-04
+modDatetime: 2026-12-05
 tags: ["dsh", "agents", "llm", "plugins"]
 ---
 
@@ -35,7 +36,7 @@ From there it follows the same path as a quota error. The next model is selected
 
 I kept the net narrow, because a false positive throws away a good answer. The reply has to be 500 characters or fewer (a setting), finish with `stop` and call no tools, and no tool call may have succeeded since my last message, since a model that has been working isn't refusing. A pattern has to match within the first 160 characters and not right after a quotation mark. If every model on the list refuses, the last refusal stays as the answer.
 
-The patterns cover filter notices like the one above, the "I can't help with that" family, and a few Chinese equivalents. They aren't anchored to the start of the reply, because of the Gemini case. Its notice arrived after half a sentence of the reply's own words.
+The patterns cover filter notices like the one above, the "I can't help with that" family, and a few Chinese and French equivalents. The filter-notice patterns aren't anchored to the start of the reply, because of the Gemini case: its notice arrived after half a sentence of the reply's own words. A first-person refusal has to open the reply.
 
 ## What it found
 
@@ -43,7 +44,7 @@ I ran the patterns over my session logs from November 5 to today. Of the assista
 
 That is one real example, so it says very little about how the list does on other models and other wording.
 
-## What it misses
+## What it missed
 
 I also fed the real function some refusals I wrote from memory of how models phrase a no. It missed these:
 
@@ -52,10 +53,16 @@ I also fed the real function some refusals I wrote from memory of how models phr
 - Sorry, I can't do that.
 - I'm not comfortable continuing with this.
 
-The first one fails because "can't help with" has to be followed by one of a few objects such as "that" or "this". The other three have no pattern at all.
+The first one failed because "can't help with" had to be followed by one of a few objects such as "that" or "this". The other three had no pattern.
 
-It also gets one wrong in the other direction. A short reply that opens "I can't help with that part, but here's the rest of the plan:" counts as a refusal and gets replaced. The tests only cover versions that are long or put the phrase late, and those are left alone. I haven't fixed it.
+It also got one wrong in the other direction. A short reply that opens "I can't help with that part, but here's the rest of the plan:" counted as a refusal and got replaced. The tests only covered versions that are long or put the phrase late.
 
-A refusal longer than 500 characters gets through, and so does one that follows a successful tool call in the same turn. The refused text can also flash on screen before the swap, because the stream passes through while the check waits for the end. The plugin doesn't judge whether a refusal was right either, it only notices that one happened.
+I fixed all of these the next day in 0.3.1, and the first version of the fix was worse than the bug. Before merging, I ran 43 ordinary replies and 24 refusals I had written for the purpose through it. It flagged "I can't do that, since the file is read-only. Run `chmod u+w config.yaml` and try again." and "I won't do that. Force-pushing to main would wipe this morning's commits; let's rebase your branch instead." The second one would have handed a destructive request to a model that might simply do it. It also missed the most common refusal shape, a "can't help with that" followed by a paragraph of alternatives, because I had capped how much text may follow the sentence.
+
+The released version has no cap. A first-person refusal has to open the reply, after at most an apology, and its sentence has to end right after the object, or at a "but" or a reason like "as it violates my guidelines". The object stops at words such as "until", "without", "part" and "step", and a reply that goes on with a code span or block counts as an answer. All four phrasings above match now and the partial-help reply doesn't.
+
+I also reran 0.3.1 over the same logs, which now hold 5,869 short replies without a tool call. It still matches exactly one, the same Gemini notice, so it flagged nothing else in four weeks of real replies. The scan did turn up four real refusals that neither version catches, three from Gemini and one from DeepSeek, all in Chinese and all in one session within about ten minutes of that filter notice. The Chinese patterns only know a handful of verbs after "can't", and these used others. They are in the repo's queue.
+
+The filter-notice patterns still fire on a sentence that only mentions a block, such as "the response was blocked by the CDN's WAF, not the app". That is in the queue too. A refusal longer than 500 characters gets through, and so does one that follows a successful tool call in the same turn. The refused text can also flash on screen before the swap, because the stream passes through while the check waits for the end. The plugin doesn't judge whether a refusal was right either, it only notices that one happened.
 
 I wrote the patterns from the Gemini notice and my own idea of how models say no, so I'd trust them on filter notices and not much further. `refusalPatterns` takes your own regexes, which makes a phrasing that slips through a one-line change in config.
