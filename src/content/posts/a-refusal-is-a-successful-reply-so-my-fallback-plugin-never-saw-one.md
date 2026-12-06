@@ -2,7 +2,7 @@
 title: "A refusal is a successful reply, so my fallback plugin never saw one"
 description: "A Gemini filter notice cut a reply off mid-sentence and my model-fallback plugin did nothing, because DeepSeek Harness counted it as an answer. How the refusal check in dsh-fallback-models works, what it found in four weeks of my logs, and the phrasings it missed."
 pubDatetime: 2026-12-04
-modDatetime: 2026-12-05
+modDatetime: 2026-12-06
 tags: ["dsh", "agents", "llm", "plugins"]
 ---
 
@@ -61,8 +61,8 @@ I fixed all of these the next day in 0.3.1, and the first version of the fix was
 
 The released version has no cap. A first-person refusal has to open the reply, after at most an apology, and its sentence has to end right after the object, or at a "but" or a reason like "as it violates my guidelines". The object stops at words such as "until", "without", "part" and "step", and a reply that goes on with a code span or block counts as an answer. All four phrasings above match now and the partial-help reply doesn't.
 
-I also reran 0.3.1 over the same logs, which now hold 5,869 short replies without a tool call. It still matches exactly one, the same Gemini notice, so it flagged nothing else in four weeks of real replies. The scan did turn up four real refusals that neither version catches, three from Gemini and one from DeepSeek, all in Chinese and all in one session within about ten minutes of that filter notice. The Chinese patterns only know a handful of verbs after "can't", and these used others. They are in the repo's queue.
+I also reran 0.3.1 over the same logs, which now hold 5,869 short replies without a tool call. It still matches exactly one, the same Gemini notice, so it flagged nothing else in four weeks of real replies. The scan did turn up four real refusals that neither version catches, three from Gemini and one from DeepSeek, all in Chinese and all in one session within about ten minutes of that filter notice. The Chinese patterns only knew a handful of verbs after "can't", and these used others. 0.4.0 catches two of them, an apology followed by "can't" and a verb like "write", and a blunt "really can't do that". Over the 6,368 short replies now in the logs it matches the Gemini notice, those two and nothing else. A third has a code span later in the reply, which the plugin reads as help, and the DeepSeek one says "I won't" and a verb, which is as often a promise as a refusal. Both are in the repo's queue.
 
-The filter-notice patterns still fire on a sentence that only mentions a block, such as "the response was blocked by the CDN's WAF, not the app". That is in the queue too. A refusal longer than 500 characters gets through, and so does one that follows a successful tool call in the same turn. The refused text can also flash on screen before the swap, because the stream passes through while the check waits for the end. The plugin doesn't judge whether a refusal was right either, it only notices that one happened.
+The filter-notice patterns used to fire on a sentence that only mentions a block, such as "the response was blocked by the CDN's WAF, not the app". In 0.4.0 a notice has to name a filter, a safety setting or a policy. A refusal longer than 500 characters gets through, and so does one that follows a successful tool call in the same turn. The refused text can also flash on screen before the swap, because the stream passes through while the check waits for the end. The plugin doesn't judge whether a refusal was right either, it only notices that one happened.
 
 I wrote the patterns from the Gemini notice and my own idea of how models say no, so I'd trust them on filter notices and not much further. `refusalPatterns` takes your own regexes, which makes a phrasing that slips through a one-line change in config.
