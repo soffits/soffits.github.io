@@ -1,0 +1,121 @@
+---
+title: "Two fans push equally. Why doesn't your hoverbike tip over?"
+description: "I read the Tears of the Kingdom code for Fans, Wings, Stabilizers and the Steering Stick and checked it against players' measurements. Includes a playable model of the two-Fan bike."
+pubDatetime: 2026-12-22
+tags: ["tears-of-the-kingdom", "reverse-engineering", "physics"]
+---
+
+Glue a Fan to each end of a Steering Stick, point them down, climb on. You've built this hoverbike a hundred times. It flies level, goes where you push it, and doesn't try to tip you into a chasm on the way.
+
+The two Fans push equally hard. Lean the bike over and both pushes lean with it, still equal and still balanced around the middle, so nothing turns you back upright.
+
+I opened the game's program (version 1.5.0) in Ghidra, a free tool that turns a compiled program back into something a person can read, picked out what the Zonai parts do, and built a model of this bike from it. Left to itself, my model only has to start one degree off, and a few seconds later it's lying on its side. Yours isn't. Something is holding it, and I wanted to know what.
+
+On the way I checked what I found against three years of measurements, mostly from r/HyruleEngineering, the Reddit forum where people build this stuff, and I was wrong a few times. Names below are Reddit users unless I say otherwise.
+
+## What a Fan does, thirty times a second
+
+The powered parts all work much the same way. Every frame, 1/30 s, a part reads its own velocity, adds a bit, and writes it back, and the glue joints haul everything else along. For a Fan, that extra bit is mostly thrust along its axis, and it fades with speed:
+
+```
+thrust = full × (1 − u/15)^0.6
+```
+
+`full` is the thrust of a Fan that isn't moving yet, and `u` is how fast it's already going along its own axis, in m/s. At `u` = 15 there's nothing left. That's your top speed, and it's why more Fans don't raise it. [dRuEFFECT tried up to 20 Fans](https://www.reddit.com/r/HyruleEngineering/comments/14jrzt9/) in 2023 and found about 15 m/s. In my model, flying level, two top out at 15.0 and four at 15.4.
+
+A Fan also gets some drag against sliding sideways, across its axis. It looks like a footnote, and it matters in a minute.
+
+## So who is holding it up?
+
+Back to the bike. My model treats it as one solid object with the real part sizes: a Fan at each end of the plate at the bottom of the Steering Stick, and Link's weight pressing down at his feet. If you lock the tilt, each lean angle has a speed it settles at, and tipped 57.6° forward it flies level at 15 m/s. Once I let it rotate freely, however I tried to fly it forward, it fell over.
+
+Parallel Fans give nothing that turns you back upright, as you'd expect. The wobble grows because of that sideways drag. A leaning bike drifts, and the drag acts at the height of the Fans. If the weight sits above them, the drag holds the bottom back and the lean grows. If it sits below, the drag swings the bike upright and past, a bit further each time. Start it one degree off in each direction and the model passes 90° after about 7.6 s (between 4.6 and 14.5 s depending on how you glue it), usually rolling over sideways, because it's about seven times easier to roll than to pitch over nose to tail.
+
+You've probably never watched that happen, because letting go of the stick switches the Fans off.
+
+## The Steering Stick has a hand on every part
+
+For a while I couldn't find any code that turned the stick into a turning force on something in the air, and my notes said flatly that there wasn't any. Then I found it, a small control routine that runs for as long as you hold the stick.
+
+Some players were ahead of me here. In July 2023 [Ranamar tested it with stakes](https://www.reddit.com/r/HyruleEngineering/comments/14vg02a/) and found that sticks seem to twist every object in a build at once, and in the comments evanthebouncy wrote, "I'm convinced steering stick applies a kind of PID controller to the vehicle". In 2024 [scalhoun03 showed](https://www.reddit.com/r/HyruleEngineering/comments/1clugnw/) that in the air or on water your build "will automatically try and make your steering stick level."
+
+PID is the standard recipe for holding something on target. It reacts to how far off you are (P), how long you've been off (I) and how fast that's changing (D). Every frame you're holding the stick, the game works out how fast to change your spin, like this:
+
+```
+α = 6·Θ − 2·0.6·√6·ω
+    + what your stick input asks for
+```
+
+`Θ` is the rotation that would bring the stick's own "up" back to vertical, capped at 50°, and `ω` is how fast it's turning now. The first term is a spring (the P) and the second a damper (the D), so it's evanthebouncy's controller minus the I. The stick also has a limit built in: once the nose is about 40° down or up, pushing further does less and less.
+
+Then it gives that same α to every single part in your build and adds the matching velocity to each one, as if the whole thing were being turned rigidly around its centre of mass. It costs no battery and nothing pushes back. The spin comes from nowhere, and my reading is that ZPE builds (for "zero-point energy", contraptions that get free motion out of the stick) are living off it. The developers said in their [talk at the Game Developers Conference in 2024](https://www.youtube.com/watch?v=N-dPDsLTrTE) that the physics engine moves everything, with no special program for vehicles. This fits: the routine belongs to the stick, and it doesn't know or care what you've glued it to.
+
+The spring has no mass in it, so the harder your build is to turn, the more turning force you get. scalhoun03 noticed that "the longer your build is, the more powerful the force", and I think that's why. And it levels the stick, whatever the rest of the build is doing, so a crooked stick flies a crooked bike.
+
+With this added to the model, the bike settles instead of falling. Hold the stick without pushing and a lean dies out in a second or two. Full forward, it stops at about 42° nose down, short of the 57.6° that level flight needs, so with Fans parallel to the stick a full push still climbs. Tip both Fans forward about 15° and full push flies level at 14.9 m/s. Glue the stick low, too. In the model, a base plate more than about 10 cm above the Fans' centre of mass lets a sideways lean creep up even while you hold on (at 25 cm, a 10° lean becomes a tumble in about 12 s); lower than that, it dies out. That part leans on my guess that Link's weight acts at his feet, and nobody has measured it. All of this section is code plus simulation. I haven't compared it against measured flights.
+
+## Try it
+
+I put the model below so you can play with it. It shows the bike from the side, already flying. Press **Let go** and the Fans keep running, as if you'd lit them with a weapon (that's the **Fans run on after release** switch), and you get to see what the bike does without you. **Catch it** before it's gone. The dashed outline is the same bike with you still holding on.
+
+Then try this: keep holding, and switch off **Self-levelling**, the spring and damper from the last section. It goes over with your hands still on the stick. **Fan side drag** and **40° limit** switch off the other two things above, so you can see what each was doing. The red circles are handles you can drag, and the ⓘ button explains the rest of what's on screen. The side view only shows the bike tipping nose to tail; a real one left alone tends to roll over sideways first. I also glued this bike a sloppy 25 cm high, past that 10 cm line, so you don't wait long for the tip.
+
+<zonai-tunnel><a href="/zonai-tunnel/">Open the playable model</a></zonai-tunnel>
+
+## Can you build one that flies without the stick?
+
+My first answer was yes. Lean the front and rear Fans towards each other by about 20°, so their pushes cross above the bike, and it rights itself. Then I put the real part sizes into the model and that bike falls over sideways, because Fans at the front and back only cross their pushes front to back. I also looked for any way of gluing the two Fans that would fly forward steadily with nobody holding the stick. The model has 200 speeds and angles at which it could, on paper, and not one survives a nudge.
+
+What does work in the model is leaving the stick out and gluing two Fans together side by side. The centre of mass is then level with the Fans, and if their pushes lean together, any angle from 21° to 42° between the two is stable. At 25° (12.5° on each Fan) it shrugs off a few degrees of lean. Lean the pushes 25° apart instead and it flips within 5 to 10 s. Those are the two "No stick" buttons in the model above.
+
+I haven't found anyone who's flown this exact pair. Put each one on flat ground, start it with a weapon, and film from the ground. In 10 s the good one should have climbed about 90 m.
+
+## The player who thought their data was wrong
+
+Stabilizers keep builds upright too, and the best data I found on how hard they push comes from a player whose account has since been deleted. In December 2023 they used a wagon wheel as a pivot, hung weights off it, measured the tilt by counting pixels in MS Paint, and posted [a headline number](https://www.reddit.com/r/HyruleEngineering/comments/18mvv8f/) of "Roughly 150k torque units per degree of tilt." (Torque is turning force, and their units are the game's own: an apple, mass 10, hanging on a 1 m arm makes 290.) Up to about 30° the points bent upwards like a parabola. Past that they misbehaved, and at 48° the torque came out lower than at 35°, 5.5 million against 6.4 million. They wrote:
+
+> Had I stopped measuring around 30 degrees I would have guessed it was parabolic, but with the higher angles not following that trend I'm thinking it's just some kind of systematic error. Though there's no reason it couldn't be a piecewise function, being parabolic for smaller angles then switching to something else for higher angles.
+
+It is piecewise. Below 40° the code makes the torque grow as tilt^1.5. At 40°, once the Stabilizer has been on for 5 s, the torque halves and then climbs again along a different curve, and their points above 40° follow it. Nine days later they [also reported](https://www.reddit.com/r/HyruleEngineering/comments/18tfw4f/) that Stabilizers are stronger for the first 5 s, or until the tilt drops under 35°. The code says 5 s and 40°.
+
+When I first worked out the code's curve it gave about 150k per degree at 35°, and I was very pleased with myself. That was pure luck with the angle I'd picked. Across all their points, on both sides of 40°, the real measurements sit about 18% above what the code says, and I don't know why.
+
+Someone in the comments asked if this was research towards Stabilizer propulsion. "For me it's just an excuse to make graphs," they answered, "it's fun pretending to be a scientist". LookMaNoPride told them they'd gone beyond pretending.
+
+The code has one more thing for anyone who stacks them. Tilted past about 37°, 1, 2, 4, 8 and 16 Stabilizers together make 1, 2, 2.25, 2 and 1.56 times the torque of one. Sixteen are weaker than four.
+
+## The Wing makes everything else lighter
+
+The last part is the Wing, and I had it wrong from the start. I saw the Fan checking whether the build has a Wing, and guessed that the Wing turns the Fan up.
+
+In July 2023 a post on a Chinese site, [reposted without its author's name](http://www.caifu.nancai.net/redian/2023/0702/13536.html), reported that one downward Fan and one Wing had taken off with a build of mass 16550, on the game's scale where an apple is 10. At the very most, a Fan and a Wing can hold up a mass of about 3350 between them.
+
+A Wing has two jobs. It makes lift as it moves, up to one and a half times its own weight from 15 m/s, and a Wing on its own flies level at about 10 m/s. It also makes the rest of your build lighter. The more of its own weight your best Wing is holding up, the bigger the discount, and past about 6.7 m/s most other parts get 8% of their gravity and 40% of their mass, which leaves 3.2% of the weight they had. Run that for 16550 and what's left to hold up is about 2300. So once it's moving, one Wing and one Fan can carry it. Only just, though: with the Fan pointing straight down my model glides downwards at 14°, and it takes a Fan leaning some 60° forward to nearly hold height.
+
+How it got off the ground is the part I can't explain. The lightening needs speed, and a build sitting on the ground has none. If you lift it and drop it from the air instead, the model falls 10 to 14 m before the lightening is fully on, and never climbs back above where you let go. If you know how to get that thing to take off, I'd love to see it.
+
+The parts that keep their mass are Wings, Fans and Rockets, so their thrust isn't discounted, along with anything that is busy setting its own mass, like a running Stabilizer or Balloon. A second Wing adds its own lift and no extra lightness. In 2025 a small add-on wing that players call the Fwing let two Fans lift a build they couldn't before, and scalhoun03 asked ["Fwing made my build lighter?"](https://www.reddit.com/r/HyruleEngineering/comments/1o0sf27/) In 2026 Caliber70 guessed, [under another post](https://www.reddit.com/r/HyruleEngineering/comments/1venffk/), "I wouldn't be surprised if the wing's properties include mass x0.4 or something close." It's 0.4.
+
+As for my guess: the Wing doesn't touch the thrust. A running Fan on a winged build stops having any weight at all, at any speed. The author of that 2023 post had already worked that out from the heaviest take-offs. In their three tests the Wing seemed to cancel 287, 298 and 294 of a Fan's own mass of 300, and the code says all 300.
+
+## Two more things about Fans and Rockets
+
+Gravity in this game is exactly 29 m/s² (some players had already measured that). Standing still, a Fan can hold up a mass of 645.5. Its own is 300, which leaves 345.5 to spare, and [Nordic_Raven73 measured](https://www.reddit.com/r/HyruleEngineering/comments/165t4qo/) 650 for what it holds and 350 for the spare. h1236660, a player on the Taiwanese forum Bahamut, stacked anything from 2 to 21 Fans and [timed each climb](https://forum.gamer.com.tw/C.php?bsn=1689&snA=12187). The thread doesn't give the load, so I had to assume one, anywhere between a bare Steering Stick and a stick with Link on it. That makes it a consistency check rather than a proof, but the climb speeds worked out from the code then land within about 0.3 m/s of all twenty timings.
+
+A Fan also sends nine invisible test lines out of its outlet, one down the middle and eight around a half-metre circle. When I found them I was sure I'd found ground effect, the extra lift real aircraft get close to the ground. But the lines only look for parts of your own build, between 0.9 and 1.9 m from the Fan's centre, and cut the thrust more the closer the part is. A panel covering all nine takes away 90% of the thrust at 1 m and 40% at 1.5 m. Another Fan doesn't count.
+
+Both player tests I found saw little or nothing, which is awkward for me. Nordic_Raven73 [reported that blocking a Fan made no difference](https://www.reddit.com/r/HyruleEngineering/comments/165t4qo/); my guess is that the blocker sat closer than 0.9 m, where the lines don't look. King-X, a YouTuber, [raced builds with and without a grate by their Fans](https://www.youtube.com/watch?v=ND-CVHZowXw) and wrote that "Unobstructed did win in all 4 races but the difference was minimal". In the forward Fan race the grate lies flat behind the Fans, running along the air and not across it, so I don't count that one either way. Two explanations in a row is one more than I like, so one of the predictions at the end asks you to test it.
+
+Rockets fade with speed too, which is why tilting a pair of them outwards takes you higher. A lit Rocket stops pushing at 30 m/s along its own axis. Tilt two outwards by an angle γ and each only feels `v × cos γ`, so they keep pushing until the build is going `30 / cos γ`. A second Rocket pointing straight up barely helps, because one alone already gets you to 30; the extra height comes from the tilt. [24GamingYT noticed in 2023](https://www.reddit.com/r/HyruleEngineering/comments/15w0ffp/) that angled Rockets go higher, lucygracenelson gave this exact explanation in the same thread, and divlogue tested a different angle and backed it up. In 24GamingYT's video the build [reaches 811 m](https://automaton-media.com/en/news/20230823-21001/) on the map with one Rocket pointing straight up, and 851 m with two tilted 45° from vertical. With a stick and Link aboard, my model climbs about 103 m in the first case and 145 m in the second: 42 m apart, against 40 in the video. It also says to tilt them much further, to about 75°, for a climb of some 270 m. I haven't seen anyone try that.
+
+## Where you can help
+
+The cards below are predictions, things the code says that I haven't seen anyone measure, plus a few where the data is thin. Some are about things this post skipped, like hover stones, turning, banking and reversing, and each card explains itself. Open one, do what it says in the game, type in what you got, and it tells you whether that matches. A green tick means somebody's numbers already agree. The first one only takes a hover stone and a Steering Stick. **Copy as one line** gives you a sentence to paste as a comment on the r/HyruleEngineering post that brought you here, or into an [issue on GitHub](https://github.com/soffits/zonai-tunnel/issues). If one comes out wrong, I'd really like to hear about it.
+
+<zonai-cards><a href="/zonai-tunnel/">Open the prediction cards</a></zonai-cards>
+
+<script type="module" src="/zonai-tunnel/embed.js"></script>
+
+I've also written it all up as a paper, with every equation, the sources and the places I'm unsure. [Here's the PDF](/papers/zonai-devices.pdf).
+
+_An unofficial fan write-up, not affiliated with Nintendo._
