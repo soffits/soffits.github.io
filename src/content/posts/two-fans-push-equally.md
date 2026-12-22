@@ -70,13 +70,13 @@ What does work in the model is leaving the stick out and gluing two Fans togethe
 
 I haven't found anyone who's flown this exact pair. Put each one on flat ground, start it with a weapon, and film from the ground. In 10 s the good one should have climbed about 90 m.
 
-## The player who thought their data was wrong
+## The player who found the switch by hand
 
 Stabilizers keep builds upright too, and the best data I found on how hard they push comes from a player whose account has since been deleted. In December 2023 they used a wagon wheel as a pivot, hung weights off it, measured the tilt by counting pixels in MS Paint, and posted [a headline number](https://www.reddit.com/r/HyruleEngineering/comments/18mvv8f/) of "Roughly 150k torque units per degree of tilt." (Torque is turning force, and their units are the game's own: an apple, mass 10, hanging on a 1 m arm makes 290.) Up to about 30° the points bent upwards like a parabola. Past that they misbehaved, and at 48° the torque came out lower than at 35°, 5.5 million against 6.4 million. They wrote:
 
 > Had I stopped measuring around 30 degrees I would have guessed it was parabolic, but with the higher angles not following that trend I'm thinking it's just some kind of systematic error. Though there's no reason it couldn't be a piecewise function, being parabolic for smaller angles then switching to something else for higher angles.
 
-It is piecewise. Below 40° the code makes the torque grow as tilt^1.5. At 40°, once the Stabilizer has been on for 5 s, the torque halves and then climbs again along a different curve, and their points above 40° follow it. Nine days later they [also reported](https://www.reddit.com/r/HyruleEngineering/comments/18tfw4f/) that Stabilizers are stronger for the first 5 s, or until the tilt drops under 35°. The code says 5 s and 40°.
+It is piecewise. Below 40° the code makes the torque grow as tilt^1.5. At 40°, once the Stabilizer has been on for 5 s, the torque halves and then climbs again along a different curve, and their points above 40° follow it. Nine days later they [also reported](https://www.reddit.com/r/HyruleEngineering/comments/18tfw4f/) that Stabilizers are stronger for the first 5 s, or until the tilt drops under 35°, and added in a comment that even after those 5 s "there is still some kind of transition at 35 degrees", where it suddenly turns faster. So they'd found the switch themselves. The code says 5 s and 40°, and on the way back up through 40° the torque doubles.
 
 When I first worked out the code's curve it gave about 150k per degree at 35°, and I was very pleased with myself. That was pure luck with the angle I'd picked. Across all their points, on both sides of 40°, the real measurements sit about 18% above what the code says, and I don't know why.
 
