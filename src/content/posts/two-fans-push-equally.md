@@ -11,7 +11,7 @@ The two Fans push equally hard. Lean the bike over and both pushes lean with it,
 
 I opened the game's program (version 1.5.0) in Ghidra, a free tool that turns a compiled program back into something a person can read, picked out what the Zonai parts do, and built a model of this bike from it. Left to itself, my model only has to start one degree off, and a few seconds later it's lying on its side. Yours isn't. Something is holding it, and I wanted to know what.
 
-On the way I checked what I found against three years of measurements, mostly from r/HyruleEngineering, the Reddit forum where people build this stuff, and I was wrong a few times. Names below are Reddit users unless I say otherwise.
+On the way I checked what I found against three years of measurements, mostly from r/HyruleEngineering, the Reddit forum where people build this stuff, and I was wrong a few times. The equations, and the measurements that don't match them, are in [the paper](/papers/zonai-devices.pdf). Names below are Reddit users unless I say otherwise.
 
 ## What a Fan does, thirty times a second
 
