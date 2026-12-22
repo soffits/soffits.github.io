@@ -88,7 +88,7 @@ The code has one more thing for anyone who stacks them. Tilted past about 37°, 
 
 The last part is the Wing, and I had it wrong from the start. I saw the Fan checking whether the build has a Wing, and guessed that the Wing turns the Fan up.
 
-In July 2023 句号のyr [reported on Bilibili](https://www.bilibili.com/read/cv24720949) (in Chinese) that one downward Fan and one Wing had taken off with a build of mass 16550, on the game's scale where an apple is 10. At the very most, a Fan and a Wing can hold up a mass of about 3350 between them.
+In July 2023 a Chinese player, 句号のyr, [reported](https://www.bilibili.com/read/cv24720949) that one downward Fan and one Wing had taken off with a build of mass 16550, on the game's scale where an apple is 10. At the very most, a Fan and a Wing can hold up a mass of about 3350 between them.
 
 A Wing has two jobs. It makes lift as it moves, up to one and a half times its own weight from 15 m/s, and a Wing on its own flies level at about 10 m/s. It also makes the rest of your build lighter. The more of its own weight your best Wing is holding up, the bigger the discount, and past about 6.7 m/s most other parts get 8% of their gravity and 40% of their mass, which leaves 3.2% of the weight they had. Run that for 16550 and what's left to hold up is about 2300. So once it's moving, one Wing and one Fan can carry it. Only just, though: with the Fan pointing straight down my model glides downwards at 14°, and it takes a Fan leaning some 60° forward to nearly hold height.
 
